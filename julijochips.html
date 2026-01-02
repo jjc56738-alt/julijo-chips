@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>Julijo Chips Manager</title>
+    <!-- Tailwind CSS for rapid modern styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Outfit (Sans-Serif) -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body { 
+            font-family: 'Outfit', sans-serif; 
+            background-color: #f8fafc; /* Slate 50 */
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .app-card { 
+            background: white; 
+            border-radius: 24px; 
+            box-shadow: 0 4px 20px -2px rgba(0,0,0,0.05); 
+            border: 1px solid #f1f5f9; 
+        }
+
+        .nav-btn.active { color: #f59e0b; }
+        .nav-btn.active svg { stroke: #f59e0b; }
+
+        .gradient-header { 
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); 
+        }
+
+        .status-alert { animation: pulse 2s infinite; }
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        ::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="pb-24">
+    <div id="app" class="max-w-md mx-auto min-h-screen flex flex-col">
+        
+        <header class="gradient-header text-white p-6 rounded-b-[2.5rem] shadow-2xl sticky top-0 z-50">
+            <div class="flex justify-between items-start">
+                <div>
+                    <h1 class="text-2xl font-extrabold tracking-tight" id="display-biz-name">Julijo Chips</h1>
+                    <p class="text-slate-400 text-[10px] font-medium uppercase tracking-widest">Operations Hub</p>
+                </div>
+                <div id="stock-warning-icon" class="hidden">
+                    <div class="bg-red-500 text-white p-2 rounded-full status-alert">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex gap-3 mt-6">
+                <div class="flex-1 bg-white/5 rounded-2xl p-3 border border-white/10">
+                    <span class="block text-[10px] text-slate-400 font-bold uppercase">Cash Today</span>
+                    <span class="text-lg font-bold text-yellow-500">GH₵ <span id="stat-sales">0.00</span></span>
+                </div>
+                <div class="flex-1 bg-white/5 rounded-2xl p-3 border border-white/10">
+                    <span class="block text-[10px] text-slate-400 font-bold uppercase">Varieties</span>
+                    <span class="text-lg font-bold text-blue-400" id="stat-prod-count">0</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 p-4 space-y-6 mb-4" id="view-container"></main>
+
+        <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-100 flex justify-around items-center p-4 max-w-md mx-auto rounded-t-[2rem] shadow-[0_-10px_30px_rgba(0,0,0,0.05)]">
+            <button onclick="switchView('inventory')" id="nav-inventory" class="nav-btn flex flex-col items-center text-slate-400 transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+                <span class="text-[10px] mt-1 font-bold uppercase">Inventory</span>
+            </button>
+            <button onclick="switchView('agents')" id="nav-agents" class="nav-btn flex flex-col items-center text-slate-400 transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span class="text-[10px] mt-1 font-bold uppercase">Agents</span>
+            </button>
+            <button onclick="switchView('finance')" id="nav-finance" class="nav-btn flex flex-col items-center text-slate-400 transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                <span class="text-[10px] mt-1 font-bold uppercase">Finance</span>
+            </button>
+            <button onclick="switchView('settings')" id="nav-settings" class="nav-btn flex flex-col items-center text-slate-400 transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+                <span class="text-[10px] mt-1 font-bold uppercase">Setup</span>
+            </button>
+        </nav>
+    </div>
+
+    <div id="toast" class="fixed top-24 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-6 py-3 rounded-2xl text-sm font-bold hidden z-[60] shadow-2xl transition-all"></div>
+
+    <script>
+        /**
+         * GLOBAL STATE & PERSISTENCE
+         */
+        let db = {
+            config: { bizName: "Julijo Chips", lowStockThreshold: 20 },
+            products: [],
+            agents: [],
+            expenses: []
+        };
+
+        const STORAGE_KEY = 'julijo_business_manager_data_v1';
+
+        function save() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+            updateHeaderStats();
+            checkStockLevels();
+        }
+
+        function initData() {
+            const savedData = localStorage.getItem(STORAGE_KEY);
+            if (savedData) db = JSON.parse(savedData);
+            updateHeaderStats();
+            checkStockLevels();
+        }
+
+        function updateHeaderStats() {
+            document.getElementById('display-biz-name').innerText = db.config.bizName;
+            document.getElementById('stat-prod-count').innerText = db.products.length;
+            
+            let totalSales = 0;
+            db.agents.forEach(a => {
+                if(a.salesRecord) {
+                    a.salesRecord.forEach(s => totalSales += s.amount);
+                }
+            });
+            document.getElementById('stat-sales').innerText = totalSales.toFixed(2);
+        }
+
+        function checkStockLevels() {
+            const warningIcon = document.getElementById('stock-warning-icon');
+            const hasLowStock = db.products.some(p => p.stock <= db.config.lowStockThreshold);
+            warningIcon.classList.toggle('hidden', !hasLowStock);
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.innerText = message;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+
+        /**
+         * PRODUCT & STOCK LOGIC
+         */
+        function addNewProduct() {
+            const name = document.getElementById('new-p-name').value;
+            const price = parseFloat(document.getElementById('new-p-price').value);
+            const stock = parseInt(document.getElementById('new-p-stock').value) || 0;
+            if (!name || isNaN(price)) return showToast("Please enter name and price");
+            db.products.push({ id: Date.now(), name, price, stock });
+            save();
+            switchView('settings');
+            showToast(`${name} added!`);
+        }
+
+        function deleteProduct(id) {
+            if (confirm("Permanently remove this variety?")) {
+                db.products = db.products.filter(p => p.id !== id);
+                save();
+                switchView('settings');
+            }
+        }
+
+        function logProductionPrompt() {
+            if (db.products.length === 0) return showToast("Add a product in Setup first");
+            const names = db.products.map(p => p.name).join(', ');
+            const choice = prompt(`Select variety to update (${names}):`);
+            if (!choice) return;
+            const p = db.products.find(x => x.name.toLowerCase() === choice.toLowerCase());
+            if (!p) return alert("Product variety not found.");
+            const amount = parseInt(prompt(`How many NEW packs produced?`));
+            if (isNaN(amount) || amount <= 0) return;
+            p.stock += amount;
+            save();
+            switchView('inventory');
+            showToast(`Added ${amount} packs`);
+        }
+
+        /**
+         * AGENT LOGIC
+         */
+        function addNewAgent() {
+            const name = document.getElementById('new-agent-name').value;
+            if (!name) return showToast("Enter agent name");
+            db.agents.push({ id: Date.now(), name, held: [], salesRecord: [] });
+            save();
+            switchView('agents');
+            showToast(`${name} registered!`);
+        }
+
+        function issueStockPrompt(agentId) {
+            if (db.products.length === 0) return showToast("No products to issue");
+            const agent = db.agents.find(a => a.id === agentId);
+            const names = db.products.map(p => p.name).join(', ');
+            const variety = prompt(`Which variety to issue? (${names})`);
+            if (!variety) return;
+            
+            const p = db.products.find(x => x.name.toLowerCase() === variety.toLowerCase());
+            if (!p) return alert("Variety not found.");
+            
+            const qty = parseInt(prompt(`How many packs to give to ${agent.name}? (Max: ${p.stock})`));
+            if (isNaN(qty) || qty <= 0 || qty > p.stock) return alert("Invalid quantity or not enough stock.");
+
+            p.stock -= qty;
+            const existingHeld = agent.held.find(h => h.productId === p.id);
+            if (existingHeld) existingHeld.qty += qty;
+            else agent.held.push({ productId: p.id, productName: p.name, qty: qty, unitPrice: p.price });
+
+            save();
+            switchView('agents');
+            showToast(`Issued ${qty} to ${agent.name}`);
+        }
+
+        function logAgentSales(agentId) {
+            const agent = db.agents.find(a => a.id === agentId);
+            if (agent.held.length === 0) return showToast("Agent has no stock");
+
+            let summary = agent.held.map(h => `${h.qty}x ${h.productName}`).join('\n');
+            if (!confirm(`Log ALL held stock as SOLD for ${agent.name}?\n\n${summary}`)) return;
+
+            agent.held.forEach(h => {
+                agent.salesRecord.push({
+                    productId: h.productId,
+                    productName: h.productName,
+                    qty: h.qty,
+                    amount: h.qty * h.unitPrice,
+                    date: new Date().toLocaleDateString()
+                });
+            });
+
+            agent.held = [];
+            save();
+            switchView('agents');
+            showToast(`Sales recorded for ${agent.name}`);
+        }
+
+        /**
+         * FINANCE & EXPORT LOGIC
+         */
+        function addExpense() {
+            const title = document.getElementById('exp-title').value;
+            const amount = parseFloat(document.getElementById('exp-amount').value);
+            if (!title || isNaN(amount)) return showToast("Enter title and amount");
+
+            db.expenses.push({
+                id: Date.now(),
+                title,
+                amount,
+                date: new Date().toLocaleDateString()
+            });
+
+            save();
+            switchView('finance');
+            showToast("Expense logged");
+        }
+
+        function deleteExpense(id) {
+            db.expenses = db.expenses.filter(e => e.id !== id);
+            save();
+            switchView('finance');
+        }
+
+        function exportData() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(db));
+            const downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href", dataStr);
+            downloadAnchorNode.setAttribute("download", `julijo_backup_${new Date().toLocaleDateString()}.json`);
+            document.body.appendChild(downloadAnchorNode);
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+            showToast("Backup started...");
+        }
+
+        /**
+         * VIEW ROUTER
+         */
+        function switchView(view) {
+            const container = document.getElementById('view-container');
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            const activeNav = document.getElementById(`nav-${view}`);
+            if (activeNav) activeNav.classList.add('active');
+
+            if (view === 'inventory') {
+                container.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <h2 class="text-xl font-black text-slate-800">Available Stock</h2>
+                        <button onclick="logProductionPrompt()" class="bg-yellow-500 text-white p-2 rounded-xl shadow-lg active:scale-95 transition-transform">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 gap-4">
+                        ${db.products.length ? db.products.map(p => `
+                            <div class="app-card p-5 flex justify-between items-center ${p.stock <= db.config.lowStockThreshold ? 'border-red-200 bg-red-50' : ''}">
+                                <div>
+                                    <h4 class="font-extrabold text-slate-800">${p.name}</h4>
+                                    <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider text-xs">GH₵ ${p.price.toFixed(2)}/pack</p>
+                                </div>
+                                <div class="text-right">
+                                    <span class="block text-2xl font-black ${p.stock <= db.config.lowStockThreshold ? 'text-red-600' : 'text-slate-800'}">${p.stock}</span>
+                                    <span class="text-[10px] font-bold text-slate-400 uppercase">Packs</span>
+                                </div>
+                            </div>
+                        `).join('') : '<p class="text-center text-slate-400 py-10">No products. Go to Setup.</p>'}
+                    </div>
+                `;
+            } 
+            
+            else if (view === 'agents') {
+                container.innerHTML = `
+                    <div class="space-y-6">
+                        <div class="app-card p-6">
+                            <h3 class="font-bold mb-4 text-slate-800">New Agent</h3>
+                            <div class="flex gap-2">
+                                <input type="text" id="new-agent-name" placeholder="Agent Name" class="flex-1 bg-slate-50 border border-slate-100 rounded-xl p-3 text-sm outline-none focus:border-yellow-500">
+                                <button onclick="addNewAgent()" class="bg-slate-800 text-white px-6 rounded-xl font-bold active:scale-95">Add</button>
+                            </div>
+                        </div>
+                        <div class="space-y-4">
+                            ${db.agents.map(a => `
+                                <div class="app-card p-5">
+                                    <div class="flex justify-between items-start mb-4">
+                                        <h4 class="font-extrabold text-slate-800 text-lg">${a.name}</h4>
+                                        <span class="text-[10px] bg-slate-100 px-2 py-1 rounded-md font-bold text-slate-500 uppercase">Agent</span>
+                                    </div>
+                                    <div class="bg-slate-50 rounded-2xl p-4 mb-4">
+                                        <p class="text-[10px] font-bold text-slate-400 uppercase mb-2">Held Inventory</p>
+                                        ${a.held.length ? a.held.map(h => `<div class="flex justify-between text-sm font-bold text-slate-700"><span>${h.productName}</span><span>${h.qty}</span></div>`).join('') : '<p class="text-xs text-slate-400 italic text-center">No stock issued</p>'}
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <button onclick="issueStockPrompt(${a.id})" class="flex-1 bg-blue-50 text-blue-600 py-3 rounded-xl font-bold text-xs uppercase active:scale-95">Issue</button>
+                                        <button onclick="logAgentSales(${a.id})" class="flex-1 bg-green-50 text-green-600 py-3 rounded-xl font-bold text-xs uppercase active:scale-95">Sale</button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            else if (view === 'finance') {
+                let totalRevenue = 0;
+                db.agents.forEach(a => a.salesRecord.forEach(s => totalRevenue += s.amount));
+                let totalExpenses = db.expenses.reduce((sum, e) => sum + e.amount, 0);
+                let netProfit = totalRevenue - totalExpenses;
+
+                container.innerHTML = `
+                    <div class="space-y-6">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="app-card p-4 bg-green-50 border-green-100 text-center">
+                                <p class="text-[10px] font-bold text-green-600 uppercase">Revenue</p>
+                                <p class="text-xl font-black text-green-800">GH₵ ${totalRevenue.toFixed(2)}</p>
+                            </div>
+                            <div class="app-card p-4 bg-red-50 border-red-100 text-center">
+                                <p class="text-[10px] font-bold text-red-600 uppercase">Expenses</p>
+                                <p class="text-xl font-black text-red-800">GH₵ ${totalExpenses.toFixed(2)}</p>
+                            </div>
+                        </div>
+
+                        <div class="app-card p-6 bg-slate-800 text-white text-center">
+                            <p class="text-[10px] font-bold text-slate-400 uppercase">Net Profit</p>
+                            <p class="text-3xl font-black ${netProfit >= 0 ? 'text-yellow-500' : 'text-red-400'}">GH₵ ${netProfit.toFixed(2)}</p>
+                        </div>
+
+                        <div class="app-card p-6">
+                            <h3 class="font-bold mb-4 text-slate-800">Log Expense</h3>
+                            <div class="space-y-3">
+                                <input type="text" id="exp-title" placeholder="Description (e.g. Cooking Oil)" class="w-full bg-slate-50 border border-slate-100 rounded-xl p-3 text-sm outline-none">
+                                <input type="number" id="exp-amount" placeholder="Amount GH₵" class="w-full bg-slate-50 border border-slate-100 rounded-xl p-3 text-sm outline-none">
+                                <button onclick="addExpense()" class="w-full bg-slate-800 text-white py-3 rounded-xl font-bold active:scale-95">Add Expense</button>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3">
+                            <h3 class="font-bold text-slate-800 ml-2">Recent Expenses</h3>
+                            ${db.expenses.length ? db.expenses.reverse().map(e => `
+                                <div class="app-card p-4 flex justify-between items-center">
+                                    <div>
+                                        <p class="font-bold text-slate-800">${e.title}</p>
+                                        <p class="text-[10px] text-slate-400 font-bold uppercase">${e.date}</p>
+                                    </div>
+                                    <div class="flex items-center gap-4">
+                                        <p class="font-black text-red-600">-GH₵ ${e.amount.toFixed(2)}</p>
+                                        <button onclick="deleteExpense(${e.id})" class="text-slate-300 hover:text-red-400">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            `).join('') : '<p class="text-center text-slate-400 text-sm py-4">No expenses logged yet.</p>'}
+                        </div>
+                    </div>
+                `;
+            }
+
+            else if (view === 'settings') {
+                container.innerHTML = `
+                    <div class="space-y-6">
+                        <div class="app-card p-6">
+                            <h3 class="font-bold mb-4 text-slate-800">Business Name</h3>
+                            <div class="flex gap-2">
+                                <input type="text" id="config-name" value="${db.config.bizName}" class="flex-1 bg-slate-50 border border-slate-100 rounded-xl p-3 text-sm outline-none">
+                                <button onclick="db.config.bizName=document.getElementById('config-name').value;save();showToast('Name updated')" class="bg-slate-800 text-white px-4 rounded-xl font-bold">Update</button>
+                            </div>
+                        </div>
+
+                        <div class="app-card p-6">
+                            <h3 class="font-bold mb-4 text-slate-800">Quick User Guide</h3>
+                            <div class="space-y-2 text-xs text-slate-600 leading-relaxed">
+                                <p><strong>1. Setup:</strong> Add chip varieties & prices here first.</p>
+                                <p><strong>2. Agents:</strong> Register your sellers. Use "Issue" to give them stock.</p>
+                                <p><strong>3. Sales:</strong> Click "Sale" on an agent when they bring money back.</p>
+                                <p><strong>4. Inventory:</strong> Use (+) in the Inventory tab to log new frying batches.</p>
+                                <p><strong>5. Finance:</strong> Log costs like oil/gas to see your real net profit.</p>
+                            </div>
+                        </div>
+
+                        <div class="app-card p-6">
+                            <h3 class="font-bold mb-4 text-slate-800">Add New Variety</h3>
+                            <div class="space-y-3">
+                                <input type="text" id="new-p-name" placeholder="Variety Name (e.g. Potato)" class="w-full bg-slate-50 border border-slate-100 rounded-xl p-3 text-sm outline-none">
+                                <div class="flex gap-2">
+                                    <input type="number" id="new-p-price" placeholder="Price" class="flex-1 bg-slate-50 border border-slate-100 rounded-xl p-3 text-sm outline-none">
+                                    <input type="number" id="new-p-stock" placeholder="Initial Stock" class="flex-1 bg-slate-50 border border-slate-100 rounded-xl p-3 text-sm outline-none">
+                                </div>
+                                <button onclick="addNewProduct()" class="w-full bg-slate-800 text-white py-3 rounded-xl font-bold active:scale-95">Create Product</button>
+                            </div>
+                        </div>
+
+                        <div class="app-card p-6 bg-yellow-50 border-yellow-100">
+                            <h3 class="font-bold mb-2 text-yellow-800">Data Safety</h3>
+                            <p class="text-xs text-yellow-700 mb-4 leading-relaxed">Your data is saved locally on this device. Use backup to save a file you can restore later.</p>
+                            <button onclick="exportData()" class="w-full bg-yellow-600 text-white py-3 rounded-xl font-bold flex items-center justify-center gap-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                Export Backup
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        window.onload = () => {
+            initData();
+            switchView('inventory');
+        };
+    </script>
+</body>
+</html>
